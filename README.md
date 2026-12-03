@@ -240,7 +240,8 @@ One tile per B2D-C route. Every point either build loses is at a junction turn i
 | Build | CARLA-F NCR | B2D-C DS | SE | **Score** |
 |---|---|---|---|---|
 | Submitted `v30`, Codabench 1074312 | 98.4615 | 86.739 | 0.2005 | **92.3996** |
-| This repository `x10`, one local run | 96.92 | 90.66 | 0.20 | **93.59** |
+| This repository `x10`, first local run | 96.92 | 90.66 | 0.20 | **93.59** |
+| `x10` rerun from a fresh copy, local | 96.92 | 88.36 | 0.20 | 92.44 |
 | `v30` rerun from a fresh copy, local | 96.92 | 80.89 | 0.20 | 88.71 |
 
 <details>
@@ -250,7 +251,8 @@ A rerun does not give the same number, and not necessarily one within 1 % of it.
 - The closed loop is not deterministic. Two runs of the same build already generate different action tokens 1 to 15 ticks into a route, because CARLA's rendering and the policy's bf16 generation are not bit-exact.
 - About ten B2D-C routes are close calls that go either way. Each one moves the score by 0.5 to 1.25 points.
 - Full runs of the `v30` agent family on our machine (builds v19–v42, same scorer) scored 89.46, 91.61, 91.68, **92.40** (the submitted run, the highest), 91.32 and 88.01. The `v30` test from a fresh copy scored **88.71**.
-- `x10` scored **93.59** in its one full run: NCR 96.92 (63 of 65 instructions), SE 0.20, DS 90.66.
+- `x10` scored **93.59** in its first full run: NCR 96.92 (63 of 65 instructions), SE 0.20, DS 90.66 (32 of 40 routes at 100).
+- A second full run of `x10`, from a fresh copy of this repository with the released head and step 4's command, scored **92.44**: NCR 96.92, SE 0.20, DS 88.36 (29 of 40 routes at 100). That is 1.15 points (1.2 %) below the first run. The CARLA-F half came out the same; every B2D-C route that changed is a start into a junction (104, 204, 208, 210, 217 lower; 207, 215, 218, 70 higher).
 
 </details>
 
