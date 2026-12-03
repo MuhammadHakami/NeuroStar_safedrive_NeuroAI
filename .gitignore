@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# training and evaluation outputs
+work_dirs/
+wandb/
+lightning_logs/
+*.ckpt
+*.pt
+*.pth
+
+# data, pretrained weights and regenerated benchmark routes
+database/
+ckpts/
+benchmark/data/generated/
+
+# cluster logs
+*.out
+*.err
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Track 3: the submitted head is part of the release; third-party code is fetched by scripts/setup.sh
+!weights/start_memory.pt
+third_party/continuous-memory-machines/
+third_party/boxmot/
+
+# the shipped decision heads are part of the release
+!weights/*.pt
