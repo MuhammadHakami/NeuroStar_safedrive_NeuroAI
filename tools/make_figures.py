@@ -141,7 +141,95 @@ def routes(mode, c):
     save(fig, "fig_routes", mode, c)
 
 
+def generalization(mode, c):
+    O = D["ood"]; fig = plt.figure(figsize=(10, 3.9)); fig.patch.set_facecolor(c["bg"])
+    a = fig.add_axes([0.215, 0.11, 0.37, 0.66]); style(a, c); F = O["families"][::-1]
+    a.set_xlim(0, 100); a.set_ylim(-0.6, len(F) - 0.4); a.set_yticks([]); a.set_xticks([0, 25, 50, 75, 100])
+    for i, f in enumerate(F):
+        for dy, key, col in ((0.19, "track", c["light_blue"]), (-0.19, "nontrack", c["blue"])):
+            hbar(a, i + dy, f[key], col, 0.32)
+            a.text(f[key] + 1.5, i + dy, f"{f[key]:.1f}", ha="left", va="center", color=c["ink"] if key == "nontrack" else c["ink2"], fontsize=9, fontweight="bold" if key == "nontrack" else "normal", clip_on=False)
+        a.text(-2, i + 0.14, f["name"], ha="right", va="center", color=c["ink"], fontsize=10); a.text(-2, i - 0.2, f"{f['track_n']} and {f['nontrack_n']} routes", ha="right", va="center", color=c["ink2"], fontsize=8.5)
+    b = fig.add_axes([0.745, 0.11, 0.2, 0.66]); style(b, c); G = O["conditions"][::-1]
+    b.set_xlim(0, 100); b.set_ylim(-0.6, len(G) - 0.4); b.set_yticks([]); b.set_xticks([0, 50, 100])
+    for i, g in enumerate(G):
+        for dy, (name, value, n) in ((0.19, g["a"]), (-0.19, g["b"])):
+            hbar(b, i + dy, value, c["blue"], 0.32); b.text(value + 3, i + dy, f"{value:.1f}", ha="left", va="center", color=c["ink"], fontsize=9, clip_on=False)
+            b.text(-4, i + dy, f"{name} ({n})", ha="right", va="center", color=c["ink2"], fontsize=9)
+    fig.text(0.02, 0.925, f"The same build on {O['nontrack_routes']} routes it was never tuned on", color=c["ink"], fontsize=12.5, fontweight="bold")
+    for x, col, lab in ((0.02, c["light_blue"], f"the track's {O['track_routes']} routes, mean of {O['track_runs']} runs"), (0.30, c["blue"], f"{O['nontrack_routes']} other routes, one run")):
+        fig.patches.append(FancyBboxPatch((x, 0.842), 0.016, 0.034, boxstyle="round,pad=0,rounding_size=0.004", transform=fig.transFigure, fc=col, ec="none")); fig.text(x + 0.022, 0.859, lab, va="center", color=c["ink2"], fontsize=9.5)
+    fig.text(0.945, 0.859, f"the {O['nontrack_routes']} routes by condition (routes)", ha="right", va="center", color=c["ink2"], fontsize=9.5)
+    a.set_xlabel("B2D-C driving score", color=c["ink2"], fontsize=9); b.set_xlabel("driving score", color=c["ink2"], fontsize=9)
+    save(fig, "fig_generalization", mode, c)
+
+
+def losses(mode, c):
+    O = D["losses"]; R = sorted(O["rows"], key=lambda r: r["points"]); n = O["routes"]
+    fig, ax = plt.subplots(figsize=(10, 2.9)); fig.subplots_adjust(left=0.44, right=0.9, top=0.8, bottom=0.17); style(ax, c)
+    ax.set_xlim(0, 5); ax.set_ylim(-0.6, len(R) - 0.4); ax.set_yticks([]); ax.set_xticks(range(6))
+    for i, r in enumerate(R):
+        hbar(ax, i, r["points"] / n, c["mute"] if r["name"].startswith("Other") else c["blue"], 0.5)
+        ax.text(r["points"] / n + 0.07, i, f"{r['points'] / n:.1f}", ha="left", va="center", color=c["ink"], fontsize=10, fontweight="bold")
+        ax.text(r["points"] / n + 0.42, i, f"{r['drives']} drives", ha="left", va="center", color=c["ink2"], fontsize=9); ax.text(-0.07, i, r["name"], ha="right", va="center", color=c["ink"], fontsize=10)
+    fig.text(0.02, 0.9, f"Where the {sum(r['points'] for r in R) / n:.1f} lost points go on the {n} routes", color=c["ink"], fontsize=12.5, fontweight="bold")
+    ax.set_xlabel("points of mean driving score lost, by cause", color=c["ink2"], fontsize=9)
+    save(fig, "fig_losses", mode, c)
+
+
+def robustness(mode, c):
+    S, T = D["stress"], D["loto"]; fig = plt.figure(figsize=(10, 3.9)); fig.patch.set_facecolor(c["bg"])
+    a = fig.add_axes([0.2, 0.12, 0.33, 0.64]); style(a, c); R = sorted(S["rows"], key=lambda r: r["launch"])
+    a.set_xlim(0, 40); a.set_ylim(-0.6, len(R) - 0.4); a.set_yticks([]); a.set_xticks([0, 10, 20, 30, 40]); a.set_xticklabels(["0", "10 %", "20 %", "30 %", "40 %"])
+    for i, r in enumerate(R):
+        for dy, key, col in ((0.19, "busy", c["light_blue"]), (-0.19, "launch", c["blue"])): hbar(a, i + dy, r[key], col, 0.32)
+        a.text(r["launch"] + 0.8, i - 0.19, f"{r['launch']:.0f}", ha="left", va="center", color=c["ink"], fontsize=8.5); a.text(r["busy"] + 0.8, i + 0.19, f"{r['busy']:.0f}", ha="left", va="center", color=c["ink2"], fontsize=8.5)
+        a.text(-0.8, i, r["name"], ha="right", va="center", color=c["ink"], fontsize=9.5)
+    b = fig.add_axes([0.66, 0.12, 0.3, 0.64]); style(b, c); T = T[::-1]
+    b.set_xlim(0.8, 1.0); b.set_ylim(-0.6, len(T) - 0.4); b.set_yticks([]); b.set_xticks([0.8, 0.85, 0.9, 0.95, 1.0])
+    for i, t in enumerate(T):
+        b.plot([min(t["token"], t["unseen"]), max(t["seen"], t["unseen"])], [i, i], color=c["grid"], lw=3, solid_capstyle="round", zorder=2)
+        for key, col, z in (("token", c["mute"], 3), ("seen", c["light_blue"], 4), ("unseen", c["blue"], 5)): b.scatter([t[key]], [i], s=80, color=col, edgecolors=c["bg"], linewidths=2, zorder=z)
+        b.text(0.795, i, f"{t['town']}", ha="right", va="center", color=c["ink"], fontsize=9.5); b.text(t["unseen"], i + 0.33, f"{t['unseen']:.3f}", ha="center", va="center", color=c["ink"], fontsize=8.5)
+    fig.text(0.02, 0.925, "Faulty cameras and unseen towns, tested on recordings", color=c["ink"], fontsize=12.5, fontweight="bold")
+    for x, col, lab in ((0.02, c["light_blue"], '"busy" answer flips'), (0.19, c["blue"], "launch answer flips")):
+        fig.patches.append(FancyBboxPatch((x, 0.826), 0.016, 0.034, boxstyle="round,pad=0,rounding_size=0.004", transform=fig.transFigure, fc=col, ec="none")); fig.text(x + 0.022, 0.843, lab, va="center", color=c["ink2"], fontsize=9)
+    for x, col, lab in ((0.6, c["mute"], "policy's own token"), (0.745, c["light_blue"], "town seen"), (0.845, c["blue"], "town held out")):
+        fig.patches.append(FancyBboxPatch((x, 0.826), 0.016, 0.034, boxstyle="round,pad=0,rounding_size=0.008", transform=fig.transFigure, fc=col, ec="none")); fig.text(x + 0.022, 0.843, lab, va="center", color=c["ink2"], fontsize=9)
+    a.set_xlabel(f"share of {S['looks']:,} stand looks of {S['drives']} junction drives", color=c["ink2"], fontsize=9); b.set_xlabel("AUC of the launch answer on that town's routes", color=c["ink2"], fontsize=9)
+    save(fig, "fig_robustness", mode, c)
+
+
+def scenes(mode, c):
+    """Two tile matrices: routes (rows) under each setting (columns); the first column is the route file as the benchmark ships it."""
+    short = {"signalizedjunctionleftturn": "left turn, signal", "nonsignalizedjunctionleftturn": "left turn, no signal", "nonsignalizedjunctionrightturn": "right turn, no signal",
+             "signalizedjunctionrightturn": "right turn, signal", "signalizedjunctionleftturnenterflow": "left into a flow, signal", "nonsignalizedjunctionleftturnenterflow": "left into a flow",
+             "oppositevehiclerunningredlight": "red-light runner", "constructionobstacletwoways": "work zone, two-way", "parkedobstacle": "parked car", "pedestriancrossing": "pedestrians",
+             "vanillasignalizedturnencounterredlight": "red light"}
+    names = {"nominal": "as\nshipped", "flow_slow_dense": "slower\ndenser", "flow_fast_dense": "faster\ndenser", "flow_fast_sparse": "faster\nsparser", "flow_slow_sparse": "slower\nsparser",
+             "clear_noon": "clear\nnoon", "low_sun": "low\nsun", "hard_rain": "hard\nrain", "dense_fog": "dense\nfog", "night_clear": "clear\nnight", "night_storm_fog": "night,\nstorm, fog"}
+    tile = lambda lost: c["none"] if lost < 0.5 else c["ramp"][min(int(lost / 16), 4)]
+    ink = lambda lost: c["ink2"] if lost < 0.5 else ("#ffffff" if lost >= 16 else "#191919") if mode == "light" else ("#191919" if lost >= 48 else "#ffffff")
+    fig = plt.figure(figsize=(10, 4.4)); fig.patch.set_facecolor(c["bg"])
+    for key, box, title in (("flow", [0.2, 0.05, 0.27, 0.66], "Traffic changed, 6 junction routes"), ("weather", [0.625, 0.05, 0.365, 0.66], "Weather and light changed, 8 routes")):
+        S = D["scenes"][key]; ax = fig.add_axes(box); style(ax, c, grid=None); n, top = len(S["routes"]), 8.0
+        R = [r for r in S["rows"] if any(v is not None for v in r["ds"])]          # only the settings that were driven
+        for j, r in enumerate(R):
+            for i, v in enumerate(r["ds"]):
+                if v is None: continue
+                ax.add_patch(FancyBboxPatch((j + 0.05, top - 1 - i + 0.08), 0.9, 0.84, boxstyle="round,pad=0,rounding_size=0.1", fc=tile(100 - v), ec="none"))
+                ax.text(j + 0.5, top - 1 - i + 0.5, f"{v:.0f}", ha="center", va="center", fontsize=8.5, color=ink(100 - v))
+            got = [v for v in r["ds"] if v is not None]
+            ax.text(j + 0.5, top + 0.12, names[r["setting"]], ha="center", va="bottom", color=c["ink"] if j == 0 else c["ink2"], fontsize=8.5, linespacing=0.95, fontweight="bold" if j == 0 else "normal")
+            if len(got) == n: ax.text(j + 0.5, top - n - 0.55, f"{np.mean(got):.0f}", ha="center", va="center", color=c["ink"], fontsize=9.5, fontweight="bold")
+        for i, r in enumerate(S["routes"]): ax.text(-0.15, top - 1 - i + 0.5, short[r["type"]], ha="right", va="center", color=c["ink2"], fontsize=9)
+        ax.text(-0.15, top - n - 0.55, "mean", ha="right", va="center", color=c["ink"], fontsize=9.5, fontweight="bold")
+        ax.set_xlim(0, len(S["rows"])); ax.set_ylim(-1.0, top); ax.set_xticks([]); ax.set_yticks([]); fig.text(box[0] - 0.18 if key == "flow" else box[0] - 0.135, 0.855, title, color=c["ink2"], fontsize=9.5)
+    fig.text(0.02, 0.93, "The same routes in different scenes: driving score of each drive", color=c["ink"], fontsize=12.5, fontweight="bold")
+    save(fig, "fig_scenes", mode, c)
+
+
 if __name__ == "__main__":
     for mode, c in MODES.items():
-        for f in (scores, problem, auc, clocks, routes): f(mode, c)
+        for f in (scores, problem, auc, clocks, routes) + tuple(f for k, f in (("ood", generalization), ("losses", losses), ("scenes", scenes), ("stress", robustness)) if k in D): f(mode, c)
     print("figures written to assets/")

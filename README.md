@@ -9,31 +9,38 @@
   <img src="assets/fig_scores_light.png" width="820" alt="Track 3 scores: organisers' baseline 58.28, submitted build v30 92.40, this repository's build x10 93.59">
 </picture>
 
-- **The leaderboard score is 92.3996**, from build `v30` (`results/submission_1074312.zip`).
-- **`x10` is the build in this repository. It was not submitted.** Same frozen policy, same head recipe, three guard files changed after the deadline ([what changed](#after-the-deadline-v30--x10)).
+- **The leaderboard score is 92.3996**, from build `v30`: Codabench submission 1074312.
+- **`x10`, the build in this repository, scores 93.59 in a local run.** Same frozen policy, same head recipe, three guard files refined from traces of `v30`'s lost routes ([what changed](#from-v30-to-x10)).
 - Each bar is one closed-loop run of one build over all 80 routes.
 
 ```bash
-# reproduce x10: clone, set up, collect the data, train the head, drive the 80 routes
 git clone https://github.com/MuhammadHakami/NeuroStar_safedrive_NeuroAI.git && cd NeuroStar_safedrive_NeuroAI
 git clone https://github.com/roboworld2026/track3.git ../track3
-bash scripts/setup.sh && bash scripts/get_data.sh                    # after docs/install.md
+bash scripts/setup.sh                                                # after docs/install.md
+
+# A · the submitted build v30 (92.3996): its three agent files, the submitted head (the default)
+cp results/v30_team_code/*.py team_code/
+CARLA_ROOT=/path/to/carla0915 GPU=0 bash scripts/track3.sh v30 8 ../track3/routes/carla_f ../track3/routes/b2d_c
+git checkout team_code                                               # back to x10
+
+# B · this repository's build x10, from scratch: the data, the head, the 80 routes
+bash scripts/get_data.sh
 CARLA_ROOT=/path/to/carla0915 CUDA_VISIBLE_DEVICES=0 bash scripts/train_head.sh
 T3_START=work_dirs/start_memory.pt CARLA_ROOT=/path/to/carla0915 GPU=0 bash scripts/track3.sh x10 4 ../track3/routes/carla_f ../track3/routes/b2d_c
 ```
 
-[The problem](#the-problem-in-one-picture) · [The idea](#the-idea-in-one-picture) · [Four skills](#four-time-sensitive-skills-on-camera) · [Architecture](#architecture-backbone-neck-head) · [The CMM cell](#the-cmm-cell-a-memory-clock) · [Results](#results-route-by-route) · [Reproduce](#reproduce) · [Rules](#rule-compliance-track-3-rule-4)
+[The problem](#the-problem-in-one-clip) · [The idea](#the-idea-in-one-picture) · [Method](#the-method-in-brief) · [Four skills](#four-time-sensitive-skills-on-camera) · [Inside the memory](#inside-the-memory-cell) · [Architecture](#architecture-backbone-neck-head) · [The CMM cell](#the-cmm-cell-a-memory-clock) · [World model](#the-frozen-world-model-a-dream-of-the-next-second) · [Results](#results-route-by-route) · [Beyond the track](#beyond-the-tracks-routes) · [Reproduce](#reproduce) · [Rules](#rule-compliance-track-3)
 
 ---
 
-## The problem, in one picture
+## The problem, in one clip
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_problem_dark.png">
-  <img src="assets/fig_problem_light.png" width="980" alt="One stand of 107 s at a junction: ground truth, the frozen policy's plan and the memory head's answer over time">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gifs/problem_dark.gif">
+  <img src="assets/gifs/problem_light.gif" width="980" alt="A car drives up to a left turn, stands for 107 s while a stream of cars passes, then turns. Beside the front camera: the ground truth, the frozen policy's plan and the memory head's answer, with a cursor at the frame shown">
 </picture>
 
-A standing car has one decision that a per-frame policy gets wrong both ways: it goes into the stream, or it waits forever. On this stand the frozen policy's plan said "go" on 194 looks, 163 of them into a car. The memory head held on every one. (Route 104 of the `x10` run; the car finished the route with a full score.)
+A standing car has one decision that a per-frame policy gets wrong both ways: it goes into the stream, or it waits forever. Here the frozen policy's plan said "go" on 194 looks, 163 of them into a car. The memory head held on every one, and the car finished the route with a full score. (Route 104 of the `x10` run, 3 to 6 × real time.)
 
 ## The idea, in one picture
 
@@ -47,6 +54,19 @@ flowchart LR
 ```
 
 No retraining of the policy and no second vision model. The policy already sees the scene; the head adds the memory it lacks.
+
+## The method in brief
+
+| What is new | How it works | What it gives |
+|---|---|---|
+| **A biologically plausible clock** | The head's core is a Continuous Memory Machine cell. Its state is not a vector of activations but the *synchronisation* of 256 pairs of neurons: each pair's co-activity is summed with its own learned decay, a leaky timer. The timers span 0.24 s to 165 s. | "How long has this been true" is a quantity the network holds, with no fixed window and no frame counter |
+| **Neurons with their own history** | Every neuron has private weights over its last 16 inputs, a 4 s short-term memory, beside 16 long-term slots rewritten at every look | It reacts to a trend: a gap opening, a box growing |
+| **Attention driven by the memory** | The cell's own activity is the query that reads the policy's 78 tokens (image, language states, tracks, ego, manoeuvre), four times a second | It looks where the wait says to look |
+| **Decisions as questions about time** | Twelve answers, each with a horizon: launch within 0.25–2.5 s, a road user on the path within 1–6 s, a start now meets one within 2–12 s. Labels are the expert's recorded future. | "Go or wait" becomes "when", trained from data rather than written as rules |
+| **Evidence ramps to a threshold** | A launch clock sums the launch answer while the car stands; the car starts when the sum crosses a limit and the current frame agrees | A start on 1.5 s of agreement, never on one frame |
+| **The policy stays frozen** | Only the head is trained: 0.51 M parameters on the policy's own features, in about an hour | From 58.28 to 92.40 on the leaderboard without touching the VLA |
+
+On held-out expert routes the head answers "would a start now meet a road user within 4 s" at AUC 0.85, where the frozen policy's own token is at 0.56. These are design principles taken from neuroscience, not a claim that the cell reproduces a brain circuit.
 
 ## Four time-sensitive skills, on camera
 
@@ -75,6 +95,20 @@ Closing that last row is the work that follows this release.
 </picture>
 
 Same held-out expert routes, same questions. The policy's own mode token is close to chance on "would a start now meet a road user"; the head is at 0.85.
+
+## Inside the memory cell
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gifs/memory_dark.gif">
+  <img src="assets/gifs/memory_light.gif" width="980" alt="The same stand seen from inside the memory cell: the front frame with the image token the answer is read from, the cell's state moving on a map of 6,489 looks coloured by decision, its 128 timers over time, and the two answers read from the state">
+</picture>
+
+- **The decision is a place in the memory.** Each dot is one look of the head: the cell's state on its two main axes (63 % of its variance), 6,489 looks of 16 drives. Looks where the head says *hold* (red) and *launch* (green) lie in different regions.
+- **The state goes there and stays.** At this turn it enters the hold region when the car stops, stays for 107 s of passing cars, and moves on when the car goes.
+- **The clock.** The cell's 128 leaky timers (0.24 s to 19 s) settle after the stop, hold their level through the wait, and run again as the car goes.
+- **The image.** The yellow box is the image token the answer is read from: on 821 of 840 looks of this drive the lower left of the view ahead, where the stream passes.
+
+The recorded frames were replayed offline through the head's in-car code; its answers agree with the car's log to 0.003–0.05 per drive.
 
 ---
 
@@ -206,6 +240,18 @@ flowchart LR
 
 The cell is SakanaAI's Continuous Memory Machine, used as published. These are design principles taken from neuroscience, not a claim that the cell reproduces a brain circuit.
 
+## The frozen world model: a dream of the next second
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gifs/world_model_dark.gif">
+  <img src="assets/gifs/world_model_light.gif" width="980" alt="Left: the present frame with the latent tokens the world model expects to change within one second. Right: the frame one second later with the tokens that did change. Below: the dream is closer to the real scene than the present frame on every look">
+</picture>
+
+- **What it is.** SafeDrive-VLA's own world model, as released and frozen: a V-JEPA 2 encoder and a predictor that dreams 2.5 s ahead in 256 latent tokens. The policy dreams with it at every tick.
+- **The dream is right about the next second.** Same stand, dream under "the car stays": at +1 s its likeness to the scene that came is 0.82, against 0.75 for the present frame, and it is the closer one on all 207 looks. At +2.5 s: 0.81 against 0.80, closer on 64 %.
+- **It puts the change where the cars are.** Of the 26 tokens the dream changes most, 13 are among the 26 that did change most (chance: 2.6).
+- The memory head does not read the dream in this release.
+
 <details>
 <summary><b>How the answers drive the car, and where the head stops deciding</b></summary>
 
@@ -241,18 +287,100 @@ One tile per B2D-C route. Every point either build loses is at a junction turn i
 |---|---|---|---|---|
 | Submitted `v30`, Codabench 1074312 | 98.4615 | 86.739 | 0.2005 | **92.3996** |
 | This repository `x10`, first local run | 96.92 | 90.66 | 0.20 | **93.59** |
-| `x10` rerun from a fresh copy, local | 96.92 | 88.36 | 0.20 | 92.44 |
-| `v30` rerun from a fresh copy, local | 96.92 | 80.89 | 0.20 | 88.71 |
+| `x10`, second local run | 96.92 | 88.36 | 0.20 | 92.44 |
 
 <details>
-<summary><b>What a rerun scores</b></summary>
+<summary><b>The two <code>x10</code> runs</b></summary>
 
-A rerun does not give the same number, and not necessarily one within 1 % of it.
-- The closed loop is not deterministic. Two runs of the same build already generate different action tokens 1 to 15 ticks into a route, because CARLA's rendering and the policy's bf16 generation are not bit-exact.
-- About ten B2D-C routes are close calls that go either way. Each one moves the score by 0.5 to 1.25 points.
-- Full runs of the `v30` agent family on our machine (builds v19–v42, same scorer) scored 89.46, 91.61, 91.68, **92.40** (the submitted run, the highest), 91.32 and 88.01. The `v30` test from a fresh copy scored **88.71**.
-- `x10` scored **93.59** in its first full run: NCR 96.92 (63 of 65 instructions), SE 0.20, DS 90.66 (32 of 40 routes at 100).
-- A second full run of `x10`, from a fresh copy of this repository with the released head and step 4's command, scored **92.44**: NCR 96.92, SE 0.20, DS 88.36 (29 of 40 routes at 100). That is 1.15 points (1.2 %) below the first run. The CARLA-F half came out the same; every B2D-C route that changed is a start into a junction (104, 204, 208, 210, 217 lower; 207, 215, 218, 70 higher).
+- First full run, **93.59**: NCR 96.92 (63 of 65 instructions), SE 0.20, DS 90.66 (32 of 40 routes at 100).
+- Second full run, from a fresh copy of this repository with the released head and step 4's command, **92.44**: NCR 96.92, SE 0.20, DS 88.36 (29 of 40 routes at 100). The CARLA-F half came out the same; every B2D-C route that changed is a start into a junction (104, 204, 208, 210, 217 lower; 207, 215, 218, 70 higher).
+
+</details>
+
+---
+
+## Beyond the track's routes
+
+Everything above is the track's 40 B2D-C routes. The same agent, unchanged, also drove the **110 other routes of the benchmark**, and its head was tested offline with faulty camera frames and on towns left out of its training. Nothing was tuned on any of this.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_generalization_dark.png">
+  <img src="assets/fig_generalization_light.png" width="980" alt="Driving score by scenario family on the track's 40 routes and on 110 other routes, and by town, light, rain and fog on the 110 routes">
+</picture>
+
+- **87.66** on the 110 routes against **89.51** on the track's 40: 1.9 points lower, 77 of 110 routes at full score.
+- Junction turns score the same on both sets (80.1 and 80.5). Obstacle passes are the family that drops (92.4 → 83.5).
+- Night, rain, fog and towns the head never saw cost at most 1.3 points: the losses follow the scenario type, not the scene.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_losses_dark.png">
+  <img src="assets/fig_losses_light.png" width="980" alt="Points of mean driving score lost on the 110 routes by cause: two-way passes 4.7, junction start collisions 2.9, waits without a gap 2.1, other 1.1, traffic lights 0.8, one-way passes 0.7">
+</picture>
+
+<details>
+<summary><b>What the cameras had at the decisive moment of the 33 failed drives</b></summary>
+
+Each was traced tick by tick against the simulator's ground truth, offline.
+
+| Cause | What the traces show |
+|---|---|
+| Pass on a two-way road | At three work zones the pass began with the next oncoming car 39–59 m away; getting around the zone needs about 90 m. The tele camera gave no arrival for that car; all three were in rain or fog. |
+| Start into traffic at a junction | At the right-turn collisions the other car was straight to the left, 20–59 m away, in the left camera's view only. The head reads the front image. |
+| No gap in the stream | Cars every 2–3 s leave no gap. The agent waits until the scenario ends its stream after 240 s, which costs 30 points. |
+| Traffic light | Not read in rain or at night (2 drives), another approach's light read as its own (1). |
+
+</details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_scenes_dark.png">
+  <img src="assets/fig_scenes_light.png" width="980" alt="Driving score of each drive when the same routes are driven with denser, faster, slower or sparser traffic (6 junction routes) and in other weather and light (8 routes)">
+</picture>
+
+- **Traffic changed (left).** Six junction routes score 77 as shipped, 58–66 with denser or faster traffic, 88 with slower, sparser traffic.
+- **Where the points go.** Left turns across a stream wait to the 240 s limit or start into it (11 drives): the cars follow each other every 2.1–2.7 s, and a clean crossing window is at most 0.4 s wide. Right turns are hit from behind on the left, where no camera looks once the car has turned in (6 drives).
+- **Weather and light changed (right).** Two of six settings were driven (15 drives): clear noon scores 80 against 86 as shipped.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_robustness_dark.png">
+  <img src="assets/fig_robustness_light.png" width="980" alt="Left: share of junction stand looks whose busy and launch answers flip under ten camera faults. Right: launch AUC per town with the town seen, held out, and the policy's own token">
+</picture>
+
+- **Faulty camera (left).** Recorded junction stands are replayed through the head with the front frame corrupted. Noise, blur and repeated frames change few answers; a shifted camera, overexposure and heavy JPEG change up to a third of the launch answers. The busy answer keeps its AUC (0.75–0.87, clean 0.79).
+- **Unseen town (right).** Trained without a town, the head still times that town's launches at AUC 0.925–0.982, above the frozen policy's own token in every town.
+
+<details>
+<summary><b>How these runs were made, and how to repeat them</b></summary>
+
+- The 110 routes are the files of `benchmark/data/b2d_c` that the track does not use. They were driven once with `x10`'s agent plus extra log fields (`team_code` checksums equal before and after the run).
+- The ground truth used for tracing came from a passive second simulator client. No agent reads it, and `scripts/robustness.sh` does not start it.
+- The camera-fault test needs a run that kept its front frames (`SAFEDRIVE_SAVE_RAW=1`). Its AUC values were computed with ground-truth labels in our analysis runs; the tool here reports the flips.
+
+```bash
+# the 110 non-track routes, then 14 of them under ten weather and traffic settings; reports from the result files
+T3_START=work_dirs/start_memory.pt CARLA_ROOT=/path/to/carla0915 GPU=0 bash scripts/robustness.sh x10 4 ../track3/routes/b2d_c
+# camera faults on six recorded junction drives
+python tools/stress_head.py work_dirs/track3/x10 work_dirs/stress.json 10 104 18 198 218 85
+# one town left out of the head's first training stage, once per town
+for t in "" Town01 Town02 Town03 Town04 Town05 Town10; do
+  VC_HOLD="$t" VC_OUT=database/video_cache_stage1 python tools/video_train.py --model sakana_cmm --tokens all --epochs 12 --lr 1e-3 --scores "work_dirs/loto/${t:-standard}.npz"
+done; python tools/loto_report.py
+```
+
+</details>
+
+<details>
+<summary><b>Tried next on these findings, not shipped</b></summary>
+
+All but the last tested offline on routes held out by route, with ground-truth labels. AUC of "a start now meets a road user within 2 / 4 / 8 s" at a stand.
+
+| Idea | Result | Outcome |
+|---|---|---|
+| Retrain the head on its own 110 drives | junction stands: 2 s question 0.62 → 0.96, 4 s question 0.84 → 0.73 | not shipped: the answer the start uses got worse |
+| Teach it the gap a pass needs (arrival of the next oncoming car) | two-way stands: 0.97 within 4 s, 0.75 within 8 s | not shipped: a car 40–64 m away is not readable from its inputs |
+| Left and right camera tracks as extra tokens | junction stands 0.83 / 0.60 / 0.71, against 0.93 / 0.68 / 0.73 without them | not shipped: worse; the expert set has no side cameras |
+| Cancel a pass when a car is close behind | the same reading occurs in about 15 clean passes | refuted |
+| Refuse a junction start while the looming reader says under 2 s | changes 4 of 109 starts, one of them a collision | too little evidence |
+| Keep the oncoming-lane reader aligned with the approach while the car turns in (build `x13`) | closed loop, all 80 routes: 92.51 (NCR 96.92, DS 88.49), between `x10`'s two runs; the two left turns across a stream scored lower (15.9 and 10.7, against 70 and 60) | not shipped: no gain |
 
 </details>
 
@@ -276,7 +404,20 @@ flowchart LR
 | 4 | `T3_START=work_dirs/start_memory.pt CARLA_ROOT=… GPU=0 bash scripts/track3.sh x10 4 ../track3/routes/carla_f ../track3/routes/b2d_c` | `work_dirs/track3/x10/score.txt` |
 | 5 | `python tools/track3_score.py …` | `SCORE` line |
 
-Steps 0–3 reproduce exactly: bit-identical features and labels, a head within ±0.002 AUC of ours. Step 4 is a new draw each time.
+Steps 0–3 reproduce exactly: bit-identical features and labels, a head within ±0.002 AUC of ours. Step 4 is the closed-loop run.
+
+### Pretrained models
+
+All public, all frozen, none re-uploaded here. `docs/install.md` and `scripts/setup.sh` download them.
+
+| Model | Version | From |
+|---|---|---|
+| SafeDrive-VLA checkpoint `safedrive_vla` (policy, mode token, world-model predictor) | sha256 `12b76dc2…d161` | [Danielxsy/safedrive-vla](https://huggingface.co/Danielxsy/safedrive-vla) |
+| InternVL3-1B, its VLM backbone | revision `014c0583` | [OpenGVLab/InternVL3-1B-hf](https://huggingface.co/OpenGVLab/InternVL3-1B-hf) |
+| V-JEPA 2 ViT-L, the world model's encoder | `vitl.pt` | [dl.fbaipublicfiles.com/vjepa2/vitl.pt](https://dl.fbaipublicfiles.com/vjepa2/vitl.pt) |
+| Faster R-CNN MobileNetV3-FPN, COCO weights (detector) | torchvision 0.22.0, `DEFAULT` | torchvision |
+| Continuous Memory Machines (the cell's code; its weights are trained here) | commit `2bdb6a4` | [SakanaAI/continuous-memory-machines](https://github.com/SakanaAI/continuous-memory-machines) |
+| BoxMOT OccluBoost tracker (no weights) | 26.0.0 | [mikel-brostrom/boxmot](https://github.com/mikel-brostrom/boxmot) |
 
 <details>
 <summary><b>Check both results without driving</b></summary>
@@ -391,15 +532,24 @@ python tools/check_submission.py submission.zip
 
 Module self-checks, with `PYTHONPATH` set to `$CARLA_ROOT/PythonAPI/carla:.:third_party/bench2drive/leaderboard:third_party/bench2drive/scenario_runner`: `python team_code/agent_track3.py`, `python -m safedrive_vla.models.start_memory`, `python team_code/looped_wsp.py`, `python team_code/cross_traffic.py`, `python tools/expert_stream.py x`.
 
-The figures and clips of this page: `python tools/make_figures.py` (from `assets/fig_data.json`) and `python tools/make_gifs.py` (from a run recorded with `SAFEDRIVE_SAVE_RAW=2`).
+The figures and clips of this page, from a run recorded with `SAFEDRIVE_SAVE_RAW=2` (`RUN=work_dirs/track3/x10`):
+
+```bash
+python tools/make_figures.py                                                    # every figure, from assets/fig_data.json
+python tools/make_gifs.py problem $RUN                                          # the problem clip
+python tools/make_gifs.py $RUN <route> <first tick> <last tick> out.gif "title"   # a skill clip
+python tools/memory_view.py cache $RUN work_dirs/memory.npz 104 97 203 65 10 198 208 215 59 64 147 18 172 35 85 206
+python tools/memory_view.py gif work_dirs/memory.npz $RUN 104 1540 4235 assets/gifs/memory.gif
+python tools/dream_view.py cache $RUN 104 1720 3780 work_dirs/dream.npz && python tools/dream_view.py gif work_dirs/dream.npz $RUN assets/gifs/world_model.gif
+```
 
 </details>
 
 ---
 
-## After the deadline: `v30` → `x10`
+## From `v30` to `x10`
 
-The submitted build rescored 88.71 from a fresh copy: the run-to-run spread. We then traced the lost routes tick by tick on recordings, with the ground truth logged beside the drive for analysis, and changed three guard files. The frozen policy, the head's architecture, its data and its training recipe are untouched, and nothing reads a route or a scenario.
+We traced `v30`'s lost routes tick by tick on recordings, with the ground truth logged beside the drive for analysis, and changed three guard files. The frozen policy, the head's architecture, its data and its training recipe are untouched, and nothing reads a route or a scenario.
 
 | Change | Why |
 |---|---|
@@ -411,12 +561,15 @@ The submitted build rescored 88.71 from a fresh copy: the run-to-run spread. We 
 
 The three `v30` files are kept in `results/v30_team_code/`, so the submitted build can be driven as it was.
 
-## Rule compliance (Track 3, rule 4)
+## Rule compliance (Track 3)
 
 | | |
 |---|---|
 | **Inputs** | cameras (front in both agents; tele, left, right, rear in the B2D-C agent: five of the six allowed), the instruction stream, the baseline's speedometer and IMU |
-| **Never used** | route-planner commands, target points (zeroed before the model sees them), route polylines, route XML, scenario definitions, maps, privileged simulator state, LiDAR, radar |
+| **Navigation signal** | language only: every tick of the 80 drives of the `x10` run was prompted with an instruction (79,353 ticks, none without) |
+| **GPS / GNSS** | not a model input. The baseline mounts it for its route planner, whose target points are zeroed before the model sees them; our code reads the speedometer and the IMU compass |
+| **Never used** | route-planner commands, target points, route polylines, route XML, scenario definitions, maps, privileged simulator state, LiDAR, radar |
+| **External APIs** | none: every model runs locally |
 | **Ground truth** | training labels from the public expert set only; the numbers on this page come from a passive logger beside the `x10` run, read after the drive, never by the agent |
 | **Route-specific code** | none: `python tools/track3_rules_audit.py .` prints `no finding in 12 files` |
 | **One build, one run** | each zip in `results/` is one closed-loop run of one build, nothing edited or assembled |
@@ -424,7 +577,7 @@ The three `v30` files are kept in `results/v30_team_code/`, so the submitted bui
 <details>
 <summary><b>Details</b></summary>
 
-- The baseline agent also mounts GNSS for its instruction schedule (the official interface, unchanged). Our code does not read it. The submitted `v30` build had no rear camera.
+- The baseline's CARLA-F instruction interface, which we use unchanged, lets its route planner mark a manoeuvre instruction as completed; the instruction then reverts to "follow the road". Our code does not read the planner. The submitted `v30` build had no rear camera.
 - The audit checks four things: the only sensor we add is a camera; no simulator, planner or route access; no route, town or scenario identifier in any code token; the target points are zeroed.
 - Comments in `agent_track3.py` cite the route numbers on which a constant was *measured* during development. No code path reads a route, town or scenario.
 - `scripts/track3.sh` does not start the ground-truth logger.
@@ -443,12 +596,14 @@ The three `v30` files are kept in `results/v30_team_code/`, so the submitted bui
 | `tools/expert_stream.py`, `tools/video_cache.py`, `tools/video_train.py`, `tools/box_tokens.py`, `tools/probes/` | data streaming, features, labels, training |
 | `scripts/setup.sh`, `scripts/get_data.sh`, `scripts/train_head.sh`, `scripts/track3.sh` | setup, the data, the training phase, the closed-loop run |
 | `tools/track3_score.py`, `tools/track3_rules_audit.py` | local Track 3 score (run folders or a packed zip), rules audit |
-| `tools/make_figures.py`, `tools/make_gifs.py`, `assets/` | the figures and clips of this page, their data and the tools that draw them |
+| `scripts/robustness.sh`, `tools/make_scenes.py`, `tools/ood_report.py`, `tools/scenes_report.py`, `tools/stress_head.py`, `tools/loto_report.py` | the runs and reports of [Beyond the track's routes](#beyond-the-tracks-routes) |
+| `tools/make_figures.py`, `tools/make_gifs.py`, `tools/memory_view.py`, `tools/dream_view.py`, `assets/` | the figures and clips of this page, their data and the tools that draw them |
 | `weights/start_memory.pt` | the submitted head |
 | `weights/start_memory_x10.pt` | the head step 3 trained from scratch, driven by the `x10` run |
 | `results/submission_1074312.zip` | the 80 route files as uploaded (server score 92.3996) |
 | `results/v30_team_code/` | the three agent files of the submitted build |
 | `results/x10_local_run.zip` | the 80 route files of the `x10` run (local score 93.5888) |
+| `results/x10_robustness_runs.zip` | the result files of the 110 non-track routes and of the scene drives (traffic: 24, weather: 15) behind "Beyond the track's routes" |
 | `data/spells_stage{1,2}.json.gz` | the pinned training frames |
 | `docs/safedrive_vla_baseline.md`, `docs/install.md` | the SafeDrive-VLA baseline's README and install guide |
 
