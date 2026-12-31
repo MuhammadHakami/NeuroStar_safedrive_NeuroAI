@@ -14,7 +14,7 @@
 <nav aria-label="Sections"><a class="brand" href="#top"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="16.5"/><g class="h1"><path d="M20 20V7"/></g><g class="h2"><path d="M20 20H30.5"/></g><g class="h3"><path d="M20 20L12 28"/></g><circle cx="20" cy="20" r="3.6" fill="#ffd23f" stroke="none"/></svg>NeuroStar</a><div><a href="#beat1">Biology</a><a href="#problem">Problem</a><a href="#minds">Five minds</a><a href="#pass">Going left</a><a href="#hold">Orangutan</a><a href="#drive">The drive</a><a href="#press">Press on it</a><a href="#wheel">At the wheel</a><a href="#model">Model</a><a href="#result">Evidence</a><a href="#cite">Cite</a><a href="#won">Certificate</a></div></nav>
 <header id="top">
   <div class="head">
-    <h1>A Biologically Inspired Temporal System-1 Decision Head for a Frozen Driving VLA</h1>
+    <h1>A Biologically Inspired Temporal <span style="white-space:nowrap">System-1</span> Decision Head for a Frozen Driving VLA</h1>
     <p class="by"><span>Muhammad Hakami, Elm</span><span>RoboWorld 2026, SafeDrive-VLA, <b>3rd place out of 66 participants</b></span><a href="https://github.com/MuhammadHakami/NeuroStar_safedrive_NeuroAI">Code and weights</a><span>Report soon</span></p>
   </div>
   <div class="stage" id="open">
@@ -36,9 +36,9 @@
 
 <main>
 <dl class="mile" aria-label="Results at a glance">
-  <div><dt>CodaBench score. The driving model alone: 58.28</dt><dd data-s="score">92.40</dd></div>
-  <div><dt>of instructions followed</dt><dd data-s="ncr">98.46%</dd></div>
-  <div><dt>conflict routes without a fault</dt><dd data-s="sr">27 of 40</dd></div>
+  <div><dt>final score</dt><dd data-s="final">93.17</dd></div>
+  <div><dt>of instructions followed on CodaBench</dt><dd data-s="ncr">98.46%</dd></div>
+  <div><dt>conflict routes without a fault on CodaBench</dt><dd data-s="sr">27 of 40</dd></div>
   <div><dt>weights of the driving model changed</dt><dd>0</dd></div>
 </dl>
 
@@ -183,7 +183,7 @@
 
 <section id="result">
   <p class="label">evidence</p>
-  <h2>From <span data-s="base">58.28</span> to <span data-s="score">92.40</span>, with the driving model unchanged</h2>
+  <h2>From <span data-s="base">58.28</span> to <span data-s="score">92.40</span> on CodaBench, with the driving model unchanged</h2>
   <svg id="way" role="img" aria-label="CodaBench scores of our builds: 58.28, 66.61, 81.84, 87.53, 89.19, 91.96, 87.96 and 92.40"></svg>
   <p class="cap"><span data-s="way">Scores of our builds on CodaBench.</span> Written control did the early climbing, and the sense of time took it past 90. 89.19 includes reruns of timed-out routes, about 88.3 in a single pass.</p>
   <dl class="four"><div><dt>Instructions followed</dt><dd data-s="ncr">98.46%</dd></div><div><dt>Driving score in conflicts</dt><dd data-s="ds">86.74</dd></div><div><dt>Conflict routes without a fault</dt><dd data-s="sr">27 of 40</dd></div><div><dt>Speed error</dt><dd data-s="se">0.20 m/s</dd></div></dl>
@@ -215,7 +215,7 @@ bash scripts/track3.sh v30 8 ../track3/routes/carla_f ../track3/routes/b2d_c</co
   <p class="label">the certificate</p>
   <div class="won">
     <a href="media/certificate.webp"><img loading="lazy" src="media/certificate.webp" width="1930" height="1365" alt="RoboWorld Challenge 2026, certificate of recognition: third place, Track 3, SafeDrive-VLA, awarded to NeuroStar, Muhammad Hakami"></a>
-    <div><h2>3rd place out of 66 participants, team NeuroStar</h2><p class="score"><b data-s="score">92.40</b><span>on CodaBench, Track 3, SafeDrive-VLA</span></p></div>
+    <div><h2>3rd place out of 66 participants, team NeuroStar</h2><p class="score"><b data-s="final">93.17</b><span>final score, Track 3, SafeDrive-VLA</span></p></div>
   </div>
 </section>
 </main>
