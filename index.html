@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Biologically Inspired Temporal System-1 Decision Head for a Frozen Driving VLA</title>
+<meta name="claude:search" content="Interactive paper page for a biologically inspired temporal System-1 decision head on a frozen driving VLA: team NeuroStar, third place out of 66 participants in the SafeDrive-VLA track of the RoboWorld Challenge 2026. Opens on a real drive beside the memory's own space, which the visitor can turn while the car moves, then joins an orangutan's held route with the memory under one slider.">
+<meta name="description" content="A biological sense of time for a frozen driving model. Third place out of 66 participants, SafeDrive-VLA track, RoboWorld Challenge 2026.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%23151413%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2214.5%22/%3E%3Cpath%20d%3D%22M20%2020V8M20%2020H30M20%2020L12.5%2027.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%223.5%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="back" aria-hidden="true"></canvas>
+<nav aria-label="Sections"><a class="brand" href="#top"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="16.5"/><g class="h1"><path d="M20 20V7"/></g><g class="h2"><path d="M20 20H30.5"/></g><g class="h3"><path d="M20 20L12 28"/></g><circle cx="20" cy="20" r="3.6" fill="#ffd23f" stroke="none"/></svg>NeuroStar</a><div><a href="#beat1">Biology</a><a href="#problem">Problem</a><a href="#minds">Five minds</a><a href="#pass">Going left</a><a href="#hold">Orangutan</a><a href="#drive">The drive</a><a href="#press">Press on it</a><a href="#wheel">At the wheel</a><a href="#model">Model</a><a href="#result">Evidence</a><a href="#cite">Cite</a><a href="#won">Certificate</a></div></nav>
+<header id="top">
+  <div class="head">
+    <h1>A Biologically Inspired Temporal System-1 Decision Head for a Frozen Driving VLA</h1>
+    <p class="by"><span>Muhammad Hakami, Elm</span><span>RoboWorld 2026, SafeDrive-VLA, <b>3rd place out of 66 participants</b></span><a href="https://github.com/MuhammadHakami/NeuroStar_safedrive_NeuroAI">Code and weights</a><span>Report soon</span></p>
+  </div>
+  <div class="stage" id="open">
+    <div class="film"><video id="opencam" muted loop playsinline preload="auto" width="1280" height="640" poster="media/open.jpg" src="media/open.mp4" aria-label="Front camera. The car waits at road works, edges out, slides into the next lane and drives past them"></video></div>
+    <video id="towncam" muted loop playsinline preload="none" width="1000" height="560" data-src="media/town_memory.mp4" aria-label="A drive in town: the front camera, the memory's state with the drive as a white line, its 128 timers and its two answers"></video>
+    <canvas id="openspace" tabindex="0" role="img" aria-label="The memory's own space: 5,829 looks as dots, red where a start would meet a car, green where it is sure it can go, grey where it is neither. The big dot and its trail are the car: red while it stands, amber while it inches, green while it drives. Drag to turn it"></canvas>
+    <p class="gauge" aria-hidden="true"><b id="openstate">Waiting</b><span id="openspeed">0.0 m/s</span></p>
+    <p class="hint">Its memory, moving with the car. Drag to turn it.</p>
+    <div class="dash"><button type="button" class="play" id="openplay" aria-pressed="true" aria-label="Pause"></button>
+      <div class="strip"><canvas id="opendash" role="img" aria-label="The memory's 128 units over this stretch, and its two answers: go within a second, and a start would meet a car"></canvas><input id="openslide" type="range" min="240" max="279" step="any" value="240" aria-label="Time in the drive, in seconds"></div>
+      <p class="two2"><span><i style="--c:var(--join)"></i>Go within a second <b id="opengo">0.00</b></span><span><i style="--c:var(--no)"></i>Would meet a car <b id="openmeet">0.00</b></span></p></div>
+  </div>
+  <div class="under">
+    <p class="lead" id="opentold" aria-live="off">Its lane is closed. Cars keep passing, and it waits.</p>
+    <div class="picks"><div role="group" aria-label="Colour of the dots"><button type="button" data-tint="0" aria-pressed="true">Hold or go</button><button type="button" data-tint="1" aria-pressed="false">Seconds at a stand</button></div><div role="group" aria-label="Choose a drive"><button type="button" data-film="0" aria-pressed="true">Road works, live</button><button type="button" data-film="1" aria-pressed="false">In town, the report’s clip</button></div></div>
+  </div>
+  <p class="looks"><b>The car, big dot</b><span><i style="--c:#ff5140"></i>stands</span><span><i style="--c:#ffa53c"></i>inches</span><span><i style="--c:#45dd7d"></i>drives</span><b>Other looks, small dots</b><span id="openkey"><span><i style="--c:#ff5140"></i>would meet a car</span><span><i style="--c:#45dd7d"></i>sure it can go</span><span><i style="--c:#857d70"></i>neither, or the car is driving</span></span></p>
+</header>
+
+<main>
+<dl class="mile" aria-label="Results at a glance">
+  <div><dt>CodaBench score. The driving model alone: 58.28</dt><dd data-s="score">92.40</dd></div>
+  <div><dt>of instructions followed</dt><dd data-s="ncr">98.46%</dd></div>
+  <div><dt>conflict routes without a fault</dt><dd data-s="sr">27 of 40</dd></div>
+  <div><dt>weights of the driving model changed</dt><dd>0</dd></div>
+</dl>
+
+<div class="beat" id="beat1"><svg class="sign" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 98 50 50 98 2 50Z" fill="#ffd23f"/><text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#151413">1</text></svg><div><h2>A driver’s brain keeps time. The big driving model doesn’t.</h2><p>An orangutan calls out tomorrow’s way tonight, and people at the wheel feel seconds pass. The standard model sees a fresh picture each time.</p></div></div>
+
+<section id="clock">
+    <div class="top"><h3>Nothing new happens for 6.5 seconds. How much time has passed?</h3><p>We read the seconds out of three states: the brain waves of 27 people at the wheel, the driving model, and our memory.</p></div>
+  <div class="keep" data-scene="time" data-min="0" data-max="6.5" data-secs="9" data-show="6.5"><canvas width="1300" height="560" role="img" aria-label="After 6.5 seconds of real time, people's brain waves read 5.0 seconds, the driving model 2.2 and our memory 5.4"></canvas></div>
+  <p class="cap">People: calm road since their last turn of the wheel, means over 7,837 stretches. The two models: one red light that our memory never trained on. Compare the pattern, not the decimals.</p>
+  <div class="shape"><div><h3>The same six seconds, as three shapes</h3><p>Each dot is half a second. Two dots lie close when the state looks alike. People’s brain waves and our memory unroll the seconds along a similar curve. The driving model’s folds back on itself.</p>
+    <dl class="alike"><div class="our"><dt>Our memory and people</dt><dd>0.92</dd><i><u style="width:92%"></u></i></div><div class="std"><dt>Driving model and people</dt><dd>0.55</dd><i><u style="width:55%"></u></i></div></dl></div>
+    <figure><canvas id="shape" tabindex="0" role="img" aria-label="Three curves through the same six seconds. People's and our memory's run side by side, the driving model's bends away. Drag to turn"></canvas><div class="bar"><button type="button" id="shapeplay">Pause</button><input id="shapeslide" type="range" min="0.5" max="6" step="any" value="6" aria-label="Seconds since the last event"></div></figure></div>
+  <p class="cap">Our analysis: rank correlation of the two tables of likeness, 0.5 to 6 s, 32 signals of each. Clocks that nobody trained already reach 0.82, so most of the match comes from having clocks at all. All 128 units over 4,139 other looks give 0.84.</p>
+</section>
+
+<section id="problem">
+  <p class="label">the problem</p>
+  <div class="top"><h2>On its own, the driving model changes lane into a car after 7 seconds</h2><p>Road works. Its lane is closed and the next one never empties. It reads the scene well, but each look is a fresh start.</p></div>
+  <figure class="frame"><video muted loop playsinline preload="none" width="1024" height="432" poster="media/alone.jpg" src="media/alone.mp4" aria-label="The released driving model at the road works moves into the next lane and collides"></video></figure>
+  <p class="cap">The released SafeDrive-VLA model on route 161. The drive scores 60 out of 100.</p>
+</section>
+
+<div class="beat" id="beat2"><svg class="sign" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 98 50 50 98 2 50Z" fill="#ffd23f"/><text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#151413">2</text></svg><div><h2>So we joined them: its eyes, and a biological sense of time</h2><p>The big model stays as it is and reads the road. A small memory of 128 clocks, about 0.05% of its size, tells it what the picture can’t.</p></div></div>
+
+<section id="minds">
+    <div class="top"><h3>The big model knows go from wait. Our clocks add the seconds.</h3><p>Five networks see the same 742 moments at a stand. Left to right is wait or go, upwards is the time we can read back out. Press one and watch the shape change.</p></div>
+  <div class="live" id="plat">
+    <div class="platbody"><canvas id="cloud" tabindex="0" role="img" aria-label="Moments at a stand as each network holds them: go or wait, the seconds read from its state, and the seconds that really passed. Drag to turn"></canvas><div class="nets" id="nets" role="group" aria-label="Choose a network"></div></div>
+    <div class="foot"><button type="button" class="play" id="platplay" aria-pressed="true" aria-label="Pause"></button><p class="read" id="platread" aria-live="off"></p><p class="help" id="plathelp"></p></div>
+  </div>
+</section>
+
+<section id="pass">
+  <p class="label">together on the road</p>
+  <div class="top"><h2>It waits behind a crash, then goes left around it</h2><p>One drive, one slider, three minds that hold on to something they can’t see. A rule we wrote picks the moment to go. The memory carries the wait. Press a mind to look inside it.</p></div>
+  <div class="duo">
+    <div class="view"><video id="passcam" muted loop playsinline preload="metadata" width="1040" height="520" poster="media/pass.jpg" src="media/pass.mp4" aria-label="Front camera. The car waits behind stopped vehicles while others come towards it, then pulls out to the left, drives past them and returns to its lane"></video>
+      <p class="now" aria-hidden="true"><b id="passstate">Waiting</b><span id="passspeed">0.0 m/s</span></p></div>
+    <figure><div class="tabs" role="group" aria-label="Choose a mind"><button type="button" class="our" data-mind="2" aria-pressed="true">Our memory</button><button type="button" class="ape" data-mind="0" aria-pressed="false">Orangutan</button><button type="button" class="hum" data-mind="1" aria-pressed="false">People</button></div>
+      <canvas id="passview" tabindex="0" role="img" aria-label="The chosen mind at this moment of the drive. Drag to turn it"></canvas></figure>
+  </div>
+  <p class="hintline" id="passhint">Its memory’s own space, as at the top of the page. Drag to turn it.</p>
+  <p class="looks" id="passkey"><b>The car, big dot</b><span><i style="--c:#ff5140"></i>stands</span><span><i style="--c:#45dd7d"></i>drives</span><b>Other looks, small dots</b><span><i style="--c:#ff5140"></i>would meet a car</span><span><i style="--c:#45dd7d"></i>sure it can go</span><span><i style="--c:#857d70"></i>neither, or the car is driving</span></p>
+  <canvas id="passlanes" role="img" aria-label="Four strips on one time axis: how far the orangutan has come along the way he called, drivers' brain waves, what is left of the stop in our 128 clocks, and the car's own speed with its steering wheel"></canvas>
+  <div class="dash2"><button type="button" class="play" id="passplay" aria-pressed="true" aria-label="Pause"></button><input id="passslide" type="range" min="7.5" max="33.5" step="any" value="7.5" aria-label="Time in the drive, in seconds"><p class="two2"><span><i style="--c:var(--join)"></i>Go within a second <b id="passgo">0.49</b></span><span><i style="--c:var(--no)"></i>Would meet a car <b id="passmeet">0.74</b></span></p></div>
+  <p class="big" id="passtold" aria-live="off">A crash blocks its lane, and the other lane has traffic coming.</p>
+  <p class="cap">Route 172, driven by the build we published after the challenge, on our own computer: 100 points. <b>The submitted build</b> also got 100 here in its scored run. Driven again, it pulled out too, then stopped in the other lane facing a car until 247 s: 65.6 points.</p>
+  <p class="cap">The film, speed and answers are logged. The memory’s states were replayed from the pictures, so they are close, not exact. We laid the orangutan’s day and the drivers’ waves over the drive, they are not from this road. We also ran his traced day through our clocks: they did not predict his way, so we claim a shared job, not a shared mechanism.</p>
+</section>
+
+<section id="hold">
+  <p class="label">holding a plan</p>
+  <div class="top"><h2>An orangutan holds tomorrow’s route. Our memory holds the road.</h2><p>He calls from his nest in the evening, then travels that way the next day. At the road works, the memory turns to “go”, then keeps that direction while it waits for a gap. <b>One slider moves both.</b></p></div>
+  <div class="pair">
+    <figure class="sub ape"><figcaption><b>Orangutan</b><span id="apewhen">6:00</span></figcaption><canvas id="apemap" role="img" aria-label="Traced route of the orangutan Arno, going south as he had called the evening before"></canvas></figure>
+    <figure class="sub our"><figcaption><b>Our memory, in the car</b><span id="carwhen">165 s</span></figcaption><video id="holdcam" muted playsinline preload="metadata" width="1024" height="400" poster="media/drive.jpg" src="media/drive.mp4" aria-label="The car at the road works"></video><canvas id="units" role="img" aria-label="The memory's 128 units at this moment"></canvas></figure>
+    <figure class="sub ape"><figcaption><b>Angle between his call and his travel</b></figcaption><canvas id="apedial" role="img" aria-label="50 to 63 degrees through the day; 90 would be chance"></canvas></figure>
+    <figure class="sub our"><figcaption><b>Angle between the turn and the memory now</b></figcaption><canvas id="cardial" role="img" aria-label="About 23 degrees while the car waits; 90 would be no link"></canvas></figure>
+  </div>
+  <canvas id="holdline" role="img" aria-label="Both angles over the time they are held, each on its own clock"></canvas>
+  <div class="bar"><button type="button" id="holdplay">pause</button><input id="holdslide" type="range" min="0" max="1" step="any" value="0.6" aria-label="Move the orangutan's day and the car's wait together"></div>
+  <p class="cap">His day and the car’s wait are laid over each other by us, 12 hours on 80 seconds. The two angles measure different things, so compare the shape, not the degrees.</p>
+  <div class="cmp">
+    <button type="button" aria-pressed="true">What it does</button><button type="button" aria-pressed="false">Where it is held</button><button type="button" aria-pressed="false">For how long</button><button type="button" aria-pressed="false">Where the likeness ends</button>
+    <p class="ape" id="cmpape"></p><p class="our" id="cmpour"></p>
+  </div>
+</section>
+
+<section id="drive">
+  <p class="label">the drive</p>
+  <div class="top"><h2>Back to the road works, now with a sense of time</h2><p>The whole drive, 279 seconds. Drag any graph, or turn the memory’s own space.</p></div>
+  <div class="scene take" id="scene" data-t0="0" data-rate="6" data-show="212">
+    <div class="view"><video muted loop playsinline preload="metadata" width="1024" height="400" poster="media/drive.jpg" src="media/drive.mp4" aria-label="The whole drive at the road works, 279 seconds"></video>
+      <p class="now" aria-hidden="true"><b data-out="state">Pressing</b><span data-out="time">212 s</span></p></div>
+    <figure class="space"><canvas data-draw="mind" id="mindspace" width="620" height="520" tabindex="0" role="img" aria-label="Every quarter of a second of the drive as a point in the memory's own space. Calm, pressing and joining are three separate places. Drag to turn it"></canvas></figure>
+    <div class="line"><canvas data-draw="timers" class="c-timers" width="1300" height="120" role="img" aria-label="128 units of the memory over the drive; their pattern changes at 165 seconds"></canvas>
+      <canvas data-draw="whole" class="c-whole" width="1300" height="170" role="img" aria-label="The answer to go within a second: low until 160 seconds, then twice as high, with about 30 short advances"></canvas>
+      <input type="range" min="0" max="279" step="0.25" value="212" aria-label="Time in the drive, in seconds"></div>
+    <div class="say"><div class="opts" role="group" aria-label="Jump to a moment"><button data-play type="button">Pause</button><button data-at="30" type="button">Calm</button><button data-at="160" type="button">The turn</button><button data-at="196" type="button">Pressing</button><button data-at="248" type="button">It joins</button></div><p id="told"></p></div>
+  </div>
+  <p class="tie hum"><b>From the driver’s brain:</b> waves that drift as seconds pass. Here 128 clocks drift, and after 160 s the car’s answer changes, though the road looks the same.</p>
+</section>
+
+<section id="press">
+  <p class="label">press on it</p>
+  <div class="top"><h2>Same picture, two pasts, two answers</h2><p>On the left a car has just gone by. On the right the road was open. Then both see the very same picture. One waits, the other goes.</p></div>
+  <div class="clips two" data-group><video muted loop playsinline preload="none" width="858" height="600" poster="media/past_car.jpg" src="media/past_car.mp4" aria-label="After a passing car, the same picture gets 0.16 for go: it waits"></video><video muted loop playsinline preload="none" width="858" height="600" poster="media/past_open.jpg" src="media/past_open.mp4" aria-label="After an open road, the same picture gets 0.94 for go: it goes"></video></div>
+  <p class="cap">A strong example. Over 1,438 looks, changing only the past moves the answer by 0.76 of a possible 1, in the median.</p>
+  <div class="swap"><div><h3>Is it just a timer running out?</h3><p>No. Put the calm memory into the pressing moment, and within about five seconds it presses again. A pressing memory shown the early, quiet view calms down.</p></div>
+  <figure><svg id="swap" role="img" aria-label="After swapping memories, the calm memory rises to 0.7 within five seconds, and the pressing memory falls to 0.3"></svg><p class="cap">The answer to “go within a second?” after the swap. Grey: the memories left in place.</p></figure></div>
+</section>
+
+<section id="roads">
+  <p class="label">rhythm</p>
+  <div class="top"><h2>One beat for every car</h2><p>At this left turn, its wish to go rises and falls once per passing car. Freeze the picture, and the beat fades. Take the memory out, and there is none.</p></div>
+  <figure class="take" data-t0="50" data-rate="3" data-show="68"><video class="frame" muted loop playsinline preload="none" width="1024" height="384" poster="media/beat.jpg" src="media/beat.mp4" aria-label="A city junction with a stream of cars crossing"></video>
+  <canvas data-draw="beat" class="c-beat" width="1440" height="200" role="img" aria-label="The answer rises and falls once for each of 14 cars"></canvas></figure>
+  <div class="clips three3" data-group><video muted loop playsinline preload="none" width="572" height="630" poster="media/beat_goes.jpg" src="media/beat_goes.mp4" aria-label="The stream goes on and the answer keeps beating"></video><video muted loop playsinline preload="none" width="572" height="630" poster="media/beat_frozen.jpg" src="media/beat_frozen.mp4" aria-label="The picture is frozen at zero seconds and the beat fades"></video><video muted loop playsinline preload="none" width="572" height="630" poster="media/beat_without.jpg" src="media/beat_without.mp4" aria-label="Without the memory the answer is a flat line"></video></div>
+</section>
+
+<section id="wheel">
+  <p class="label">at the wheel</p>
+  <div class="top"><h2>An orangutan, people and our car</h2><p>The longer the wait, the more often a driver edges out before going. We counted 1,798 stops of real drivers and 138 of our car.</p></div>
+  <div class="wheel">
+    <figure class="sub ape"><figcaption><b>Another orangutan, Rambo</b></figcaption><div class="keep" data-scene="cart" data-min="0" data-max="1" data-secs="7" data-show="0.55" data-loop><canvas width="900" height="330" role="img" aria-label="Illustration: an orangutan drives a golf cart along a road"></canvas></div><p class="cap">In Dubai he drives a golf cart. Our illustration; <a href="https://www.snopes.com/fact-check/orangutan-driving-golf-cart">the real film, checked by Snopes</a>.</p></figure>
+    <figure class="sub"><div class="keep" data-scene="creep" data-min="0" data-max="4" data-secs="5" data-show="4" data-still><canvas width="1300" height="420" role="img" aria-label="Share of waits with a creep forward by length of the wait. People: 1, 7, 14 and 15 percent. Our car: 9, 25, 50 and 44 percent"></canvas></div><p class="cap">Share of waits with a creep forward; thin lines are the 95% range. Our car’s junctions are the hard ones of a test, most stops of people are everyday ones.</p></figure>
+  </div>
+  <div class="edge" id="edge">
+    <div class="top"><h3>In the rain, it trades waiting for distance</h3><p>17 short moves take it closer, and the crossing gets shorter. Then it goes, right behind a red pickup. No rule tells it to edge out.</p></div>
+    <figure class="cam"><video muted loop playsinline preload="none" width="832" height="240" poster="media/edge_camera.jpg" src="media/edge_camera.mp4" aria-label="Front camera in the rain at an unsignalled junction"></video><svg id="space" role="img" aria-label="Our car climbs in small steps from 13 to 34 metres while 19 cars pass, then slips in"></svg></figure>
+    <figure class="map"><video muted loop playsinline preload="none" width="388" height="462" poster="media/edge_map.jpg" src="media/edge_map.mp4" aria-label="The junction from above: our car in blue creeps along its path while red cars pass"></video></figure>
+  </div>
+  <div class="person">
+    <div class="top"><h3>Someone steps out from behind a board</h3><p>Alone, the driving model stands still for 43 seconds, then drives into them. With the memory, it slows, lets them cross and goes on.</p></div>
+    <div class="clips two" data-group><figure><p class="tag no">Driving model alone</p><video muted loop playsinline preload="none" width="620" height="176" poster="media/person_alone.jpg" src="media/person_alone.mp4" aria-label="The released model hits the pedestrian"></video></figure><figure><p class="tag yes">With the memory</p><video muted loop playsinline preload="none" width="620" height="176" poster="media/person_ours.jpg" src="media/person_ours.mp4" aria-label="With our memory the car stops for the pedestrian"></video></figure></div>
+    <p class="cap">CARLA simulator, sped up. All drives with our memory on this page are the submitted build, driven again for our report, except “going left”, which is the later one.</p>
+  </div>
+</section>
+
+<section id="model">
+  <p class="label">inside the model</p>
+  <div class="top"><h2>Every block of it, live on that drive</h2><p>The light follows one look from the cameras to the pedals. Press any block to look inside.</p></div>
+  <p class="legend"><i class="k-given"></i>frozen, made by others<i class="k-learned"></i>trained by us<i class="k-written"></i>written by us as formulas</p>
+  <div class="arch" id="arch">
+    <div class="mode"><div role="group" aria-label="Which system"><button type="button" aria-pressed="true">With our addition</button><button type="button" aria-pressed="false">The released model alone</button></div><p class="gain"></p></div>
+    <div class="map"></div>
+    <div class="inside">
+      <div class="screen"><canvas role="img" aria-label="Inside the pressed block"></canvas><div class="opts" hidden></div></div>
+      <div class="told"><p class="kind"></p><h3></h3><p class="io"></p><p class="tells"></p><p class="src"></p><div class="along"><video id="archcam" muted loop playsinline preload="none" poster="media/drive.jpg" width="1024" height="400" aria-label="Front camera of the drive"></video><label>The drive, <b id="archnow">196 s</b><input id="archtime" type="range" min="2" max="279" step="1" value="196" aria-label="Move through the drive"></label></div><div class="run2"><button type="button" class="go">Pause</button><button type="button" class="fwd">Next block</button></div></div>
+    </div>
+  </div>
+  <noscript><img src="media/architecture.webp" alt="Every layer of the system"></noscript>
+  <p class="links"><a class="pill" href="media/architecture.webp">One look, every activation</a><a class="pill" href="media/blueprint.webp">The drawing from the paper</a></p>
+  <div class="three">
+    <div><h3>Written</h3><p>Gates that can hold the car, brakes for traffic, and time limits that end a hold.</p></div>
+    <div><h3>Learned</h3><p>The clocks, and twelve answers about the next seconds. Half a million weights, trained in about an hour.</p></div>
+    <div><h3>Emerged</h3><p>Habituating to traffic, the turn from calm to pressing, and inching forward to make a gap.</p></div>
+  </div>
+</section>
+
+<div class="beat" id="beat3"><svg class="sign" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 98 50 50 98 2 50Z" fill="#ffd23f"/><text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="#151413">3</text></svg><div><h2>Now it waits, feels its way and goes. That took it to 3rd place out of 66 participants.</h2><p>The same drives, the same big model, unchanged. What we added are the clocks and the written controls around them.</p></div></div>
+
+<section id="result">
+  <p class="label">evidence</p>
+  <h2>From <span data-s="base">58.28</span> to <span data-s="score">92.40</span>, with the driving model unchanged</h2>
+  <svg id="way" role="img" aria-label="CodaBench scores of our builds: 58.28, 66.61, 81.84, 87.53, 89.19, 91.96, 87.96 and 92.40"></svg>
+  <p class="cap"><span data-s="way">Scores of our builds on CodaBench.</span> Written control did the early climbing, and the sense of time took it past 90. 89.19 includes reruns of timed-out routes, about 88.3 in a single pass.</p>
+  <dl class="four"><div><dt>Instructions followed</dt><dd data-s="ncr">98.46%</dd></div><div><dt>Driving score in conflicts</dt><dd data-s="ds">86.74</dd></div><div><dt>Conflict routes without a fault</dt><dd data-s="sr">27 of 40</dd></div><div><dt>Speed error</dt><dd data-s="se">0.20 m/s</dd></div></dl>
+  <h3>What still fails</h3>
+  <div id="routes"></div>
+  <p class="cap">All 40 conflict routes of the scored run. Every lost point is at a turn into traffic or a pass around an obstacle. The drives above are successes. When we drove 13 routes again, most of them hard, six finished at 100, and full runs of this family scored between 88.0 and 92.4.</p>
+</section>
+
+<section class="run" id="cite">
+  <p class="label">run it, cite it</p>
+  <pre><code>git clone https://github.com/MuhammadHakami/NeuroStar_safedrive_NeuroAI
+cd NeuroStar_safedrive_NeuroAI
+bash scripts/setup.sh && bash scripts/get_data.sh
+bash scripts/train_head.sh
+cp results/v30_team_code/*.py team_code/      # the submitted build
+bash scripts/track3.sh v30 8 ../track3/routes/carla_f ../track3/routes/b2d_c</code></pre>
+  <pre><code id="bib">@techreport{hakami2026neurostar,
+  title       = {A Biologically Inspired Temporal System-1 Decision Head for a Frozen Driving VLA},
+  author      = {Hakami, Muhammad},
+  institution = {Elm},
+  year        = {2026},
+  note        = {RoboWorld Challenge 2026, Track 3: SafeDrive-VLA, team NeuroStar},
+  url         = {https://github.com/MuhammadHakami/NeuroStar_safedrive_NeuroAI}
+}</code></pre>
+  <button id="copy" type="button">Copy</button>
+</section>
+
+<section id="won">
+  <p class="label">the certificate</p>
+  <div class="won">
+    <a href="media/certificate.webp"><img loading="lazy" src="media/certificate.webp" width="1930" height="1365" alt="RoboWorld Challenge 2026, certificate of recognition: third place, Track 3, SafeDrive-VLA, awarded to NeuroStar, Muhammad Hakami"></a>
+    <div><h2>3rd place out of 66 participants, team NeuroStar</h2><p class="score"><b data-s="score">92.40</b><span>on CodaBench, Track 3, SafeDrive-VLA</span></p></div>
+  </div>
+</section>
+</main>
+<footer>
+  <p>Built on <a href="https://arxiv.org/abs/2610.20609">SafeDrive-VLA</a>, <a href="https://github.com/SakanaAI/continuous-memory-machines">Continuous Memory Machines</a>, <a href="https://github.com/mbzuai-oryx/LoopedWSP">LoopedWSP</a>, <a href="https://github.com/mikel-brostrom/boxmot">BoxMOT</a>, <a href="https://huggingface.co/datasets/RenzKa/simlingo">SimLingo</a>, Bench2Drive and CARLA. Orangutan route and angles: Arno, 7 and 8 August 1994, traced from <a href="https://doi.org/10.1371/journal.pone.0074896">van Schaik, Damerius and Isler 2013</a>, CC BY. Silhouette: PhyloPic, CC0. Brain surfaces, orangutan and human: <a href="https://braincatalogue.org">Brain Catalogue</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, coloured and turned by us, and shared under the same licence. Typeface: Overpass, drawn after road signs, OFL. Brain waves: open recordings by <a href="https://doi.org/10.1038/s41597-019-0027-4">Cao et al. 2019</a>, article CC BY, data open on figshare with no licence named there. Real drivers: <a href="https://huggingface.co/datasets/commaai/commavq">commaVQ by comma.ai</a>, MIT. Thanks to the <a href="https://roboworld2026.github.io/track3.html">RoboWorld 2026 organizers</a>.</p>
+  <p>The same idea on foot: <a href="https://muhammadhakami.github.io/NeuroStars_looped/">Looped Weight-Space Programming with 360° Spherical Memory and Clocks for Human-Aware Navigation</a>.</p>
+</footer>
+<script src="scores.js"></script>
+<script src="page.js"></script>
+<script src="arch.js"></script>
+<script src="opening.js"></script>
+<script src="pass.js"></script>
+</body>
+</html>
